@@ -1,6 +1,6 @@
 //  We use the free Teensy Audio Library. It works like a modular synth
-//  with patch cables: you create sound "boxes" (tone makers, filters,
-//  volume shapers, mixers...) and connect them with virtual cables, and the library makes the sound
+//  with patch cables: you create sound "boxes" (oscillators, filters,
+//  volume shapers, mixers, etc) and connect them with virtual cables, and the library makes the sound
 //
 // different synth engines can make different sounds by working differently
   
@@ -9,7 +9,7 @@
 // control many things
 //
 //  The rest of the program only changes the sound through the functions
-//  at the bottom of this file (setCutoff(), voiceOn() ...).
+//  at the bottom of this file (setCutoff(), voiceOn(), etc)
 
 #pragma once
 #include <Arduino.h>
@@ -38,14 +38,14 @@ enum LfoWave : uint8_t { LFO_SINE, LFO_TRIANGLE, LFO_SAW, LFO_SQUARE, LFO_RANDOM
 const char* const LFO_WAVE_NAMES[NUM_LFO_WAVES] = { "SINE", "TRIANGLE", "SAW", "SQUARE", "RANDOM" };
 
 // 3 filters for now, low pass, band pass, and high pass
-enum FilterMode : uint8_t { FILTER_LOWPASS, FILTER_BANDPASS, FILTER_HIGHPASS, NUM_FILTER_MODES };
+enum FilterMode : uint8_t { FILT_LOWPASS, FILT_BANDPASS, FILT_HIGHPASS, NUM_FILTER_MODES };
 const char* const FILTER_MODE_NAMES[NUM_FILTER_MODES] = { "LOWPASS", "BANDPASS", "HIGHPASS" };
 
 //  The sound boxes. They're listed in the order the sound flows through
 //  them because the library processes boxes in the order they're
 //  created, so each box gets input from the box before it
 AudioSynthWaveformDc        oneDc;        // always outputs 1.0; the filters shapes this
-AudioSynthWaveformDc        pwDc;      // pulse width (+ LFO) for both tone makers
+AudioSynthWaveformDc        pwDc;      // pulse width (+ LFO) for both oscillators
 AudioSynthWaveformDc        lfoFilterDc;  // LFO -> brightness
 AudioSynthWaveformDc        tremoloDc;   // LFO -> volume (tremolo is basically volume wobble)
 AudioSynthNoiseWhite        noise;    // shared by all voices
@@ -102,7 +102,7 @@ struct State {
   float bendSemis = 0;                  // keyboard pitch-bend wheel, in semitones
   float cutoffHz = 4000;                    // filter cutoff, in Hz
   float resonance = 1.0f;                 // the peak of the filter
-  FilterMode filterMode = FILTER_LOWPASS;
+  FilterMode filterMode = FILT_LOWPASS;
   float envAmount = 0.3f;               // how much the filter envelope moves the brightness (-1 to +1)
   float keyTrack = 0.5f;                    // higher notes = brighter (0-1)
   float velToFilter = 0;                   // harder hits = brighter (0-1)

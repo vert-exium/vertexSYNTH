@@ -23,7 +23,7 @@ enum EventType : uint8_t {
   EV_TURN,         // id = knob 0-23 or DATA_ID, value = detents (+ clockwise/- ccw)
   EV_PRESS,        // id = knob 0-23 or DATA_ID, encoder pushed down
   EV_RELEASE,      // id = knob 0-23 or DATA_ID, encoder let go
-  UV_LONGPRESS,    // id = knob 0-23 or DATA_ID, held down for LONG_PRESS_MS
+  EV_LONGPRESS,    // id = knob 0-23 or DATA_ID, held down for LONG_PRESS_MS
   EV_BUTTON_DOWN,  // id = ButtonId (BTN_SHIFT, BTN_ARP, etc.)
   EV_BUTTON_UP,    // id = ButtonId
   EV_BUTTON_LONG,  // id = ButtonId, held down for LONG_PRESS_MS
@@ -44,7 +44,7 @@ const uint8_t MCP_IPOLA = 0x02;   // flip the reading? (0 = no)
 const uint8_t MCP_GPINTENA = 0x04; // "filter", which pins are allowed to raise the changed alert
 const uint8_t MCP_DEFVALA = 0x06; // not used
 const uint8_t MCP_INTCONA = 0x08; // 0 = raise the alert on any change
-const uint8_t MCP_IOCON = 0x0A    // general chip settings
+const uint8_t MCP_IOCON = 0x0A;    // general chip settings
 const uint8_t MCP_GPPUA = 0x0C;   // built in pull up resistors (1 = on)
 const uint8_t MCP_GPIOA = 0x12;   // the live on/off reading of the pins
 const uint8_t MCP_OLATA = 0x14;  // what outputs pins should send
@@ -108,7 +108,7 @@ bool mcpRead16(uint8_t chip, uint16_t &out) {
   Wire1.beginTransmission(MCP_ADDRESS[chip]);
   Wire1.write(MCP_GPIOA);
   if (Wire1.endTransmission(false) != 0) return false; 
-  if (Wire1.requestFrom(MPC_ADDRESS[chip], (uint8_t)2) != 2) return false; // requests 2 bytes
+  if (Wire1.requestFrom(MCP_ADDRESS[chip], (uint8_t)2) != 2) return false; // requests 2 bytes
   uint8_t a = Wire1.read(); // row A
   uint8_t b = Wire1.read(); // row B
   out = (uint16_t)a | ((uint16_t)b << 8); // combines both, row A = pins 0-7 and row B 8-15
@@ -170,7 +170,7 @@ inline void quadStep(uint8_t id, uint8_t now) {
   quadState[id] = now;
 
   // decides if a click happened
-  bool atRest = (now == 0b11) || (ENCODER_STEPS_PER_DETEND == 2 && now == 0b00);
+  bool atRest = (now == 0b11) || (ENCODER_STEPS_PER_DETENT == 2 && now == 0b00);
   if (atRest) {
     if (quadAcc[id] >= 2) turnCount[id]++; // one click right
     else if (quadAcc[id] <= -2) turnCount[id]--; // one click left

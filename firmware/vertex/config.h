@@ -31,7 +31,7 @@ const uint8_t OLED_I2C_ADDRESS = 0x3C;
 const uint8_t NUM_MCP = 6;
 const uint8_t MCP_ADDRESS[NUM_MCP] = { 0x20, 0x21, 0x22, 0x23, 0x24, 0x25 }; // U1-U6
 const uint8_t MCP_INT_PIN[NUM_MCP] = { 26, 27, 28, 29, 30, 31 }; // INT0-INT5
-const char* const MCP_NAMES[NUM_MPC] = { "U1", "U2", "U3", "U4", "U5", "U6" };
+const char* const MCP_NAMES[NUM_MCP] = { "U1", "U2", "U3", "U4", "U5", "U6" };
 
 // Sets each chip to be read every millisecond if false, slower but it works
 // without any INT lines so it's good for debug

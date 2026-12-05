@@ -1,4 +1,4 @@
-//  display.h  —  the two small screens
+//  display.h
 
 //  Top screen   = OLED2 (J6), on I2C connection 2 (pins 25 and 24)
 //  Lower screen = OLED1 (J5), on I2C connection 0 (pins 18 and 19,
@@ -7,7 +7,6 @@
 // u8G2 library is used to draw to the screen. Because we want inputs to be as 
 // instant as possible, we don't write the entire picture at once, doing a thin 
 // 8px tall strip every time (64/8 = 8 so 8 trips)
-//  How to draw something (the stage sketches have real examples):
 
 #pragma once
 #include <Arduino.h>
@@ -20,18 +19,18 @@
 
 static uint8_t u8x8_byte_teensy_wire2(u8x8_t *u8x8, uint8_t msg, uint8_t arg_int, void *arg_ptr) {
   switch (msg) {
-    case U8X8_MSG_BYTE_INIT:         // "get ready" (on start up)
+    case U8X8_MSG_BYTE_INIT:  // called on startup
       Wire2.begin();
       Wire2.setClock(OLED_I2C_CLOCK);
       break;
-    case U8X8_MSG_BYTE_START_TRANSFER:  // "start talking to the screen"
+    case U8X8_MSG_BYTE_START_TRANSFER:  // starts communication
       // U8g2 keeps the ID doubled (0x78); the Teensy wants the normal one (0x3C), so half it to match correctly
       Wire2.beginTransmission(u8x8_GetI2CAddress(u8x8) >> 1);
       break;
-    case U8X8_MSG_BYTE_SEND:     // "send these bytes"
+    case U8X8_MSG_BYTE_SEND: // send bytes
       Wire2.write((const uint8_t *)arg_ptr, arg_int);
       break;
-    case U8X8_MSG_BYTE_END_TRANSFER:  // "done talking"
+    case U8X8_MSG_BYTE_END_TRANSFER: // end transmission
       Wire2.endTransmission();
       break;
     case U8X8_MSG_BYTE_SET_DC:     // only for other screen types, nothing to do
@@ -139,8 +138,6 @@ void service() {
 
 //  helper functions for drawing different elements that the screens use (shortens code)
 
-// --------------
-
 // Write text centred left to right, y = where the bottom of the letters sit
 void drawCentered(U8G2 &d, int y, const char *text) {
   int w = d.getStrWidth(text);
@@ -196,7 +193,7 @@ void drawSplash(const char *bottomLine) {
   U8G2 &b = get(BOTTOM);
   b.clearBuffer();
   b.setFont(u8g2_font_6x10_tr);
-  drawCentered(b, 16, "6-voice polyphonic synthesizer");
+  drawCentered(b, 16, "6 voice synth");
   drawCentered(b, 44, bottomLine);
   sendNow(BOTTOM);
 }
