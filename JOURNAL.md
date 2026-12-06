@@ -482,7 +482,19 @@ Pictures of the script:
 
 I started by writing the synth script, which actually synthesizes the audio and applies LFO, filters, etc.
 
+I believe this will be the biggest script in the entire project. It was both fun and hard to write, because I had to think about the logic and how everything connected while keeping the performance decent enough. 
+
 The Teensy's audio library works fine for this. The code is structured almost like a modular synth, where you have oscillators which go through filters, LFOs, etc., basically connecting everything. Each engine works a bit differently, but it's the same principle. In POLY & UNISON mode, all 6 voices are turned down slightly so they don't clip. The LFOs are also calculated in code and created with dc (constant signal) connectors instead of being created directly in a connector/object.
+
+These are all of the "sound boxes". They're listed in the order the sound flows through them, and each one connects to specific other boxes, adding/subtracting from the sound along the way. For example, the first one just outputs a constant signal of one, which goes into the filter envelopes. The envelopes shape it over time, and that controls how bright the filter is.
+
+![](https://fabricate.hackclub-assets.com/a6b0ecec9335e9f191db2157e072911510d47ec1aeca9ed0ac89b24baf367714/image-png/image.png)
+
+The reason voices 1-4 and 5-8 are mentioned, even though there are only 6 voices, is because of how the library's AudioMixers work. Each one supports up to 4 voices, so we use two mixers, totaling 8 voices. The second one has two empty slots, and the first one ends up being full.
+
+The sound box connections can't actually be changed while running, so all filter types and engines are constantly connected, but the ones that aren't selected get muted in the mixer, so they don't have any effect on the sound.
+
+At the end of the chain, the tremolo, delay, and reverb effects are shared by all voices, instead of being calculated for each voice to keep CPU usage down. I'm used to developing on my PC and not having many hardware restrictions so it was definitely a bit challenging to have to adapt to the CPU of the Teensy.
 
 I also had an issue with spelling mistakes. When I compiled it, this lead to hundreds of errors. Stuff like MPC instead of MCP caused these, but luckily there were only a few. I also had to change the names of the filters to FILT because of the library.
 
@@ -496,11 +508,17 @@ Next, I went on to voices.h, which controls which voice plays what sound.
 
 In POLY mode, it picks one voice based on which ones are free. If all are taken, the earliest played voice gets replaced. It also handles slide notes and sustain notes
 
+There are two other modes too. UNISON mode is where the user plays a single key. 6 voices play, all the same note, but they are detuned by different amounts. This basically makes a very wide and dramatic sound, instead of MONO, which is where one voice gets played. MONO mode knows which keys are being held, so if you hold one key, and then hold another, and let go of the first one, the second one will start playing.
+
+There's also another case, if a note is still fading out, and you play that note again, it will reuse the same voice.
+
 ![](https://fabricate.hackclub-assets.com/4c71af6478ce55ecb6c3f60b627eedff0f7c7d5e3a57f024dc0759d326f1e545/image-png/image.png)
 
 The next script I did is midi_in.h, which recieves notes over MIDI.
 
 It uses two connections, either a MIDI keyboard plugged in, or directly plugged in to a PC. It filters by channel and also handles an edge case. If a note is sent with velocity zero it treats it as off/not playing.
+
+The two USB connections are either the synth being plugged into a PC, where a MIDI keyboard is also plugged into the PC, and the PC sends data to the synth, or a keyboard can be plugged directly into the synth's USB host port, so you don't need a PC at all.
 
 ![](https://fabricate.hackclub-assets.com/103181b3da6575ea958e052f08e389f1b15c6cc1a4b5f836eb265941481063c0/image-png/image.png)
 
@@ -514,9 +532,15 @@ After midi_in, I wrote params.h. This script handles numbers and translates the 
 
 ![](https://fabricate.hackclub-assets.com/238c68df2e9e85af883aa73d24d7a782c8ad1818aab5d27412972be1c6e5a270/image-png/image.png)
 
+Most things are stored from 0-127. This simplifies the program, because values are only converted to real units (hz, semitones, etc.) at the last minute when they're about to be used. Whole numbers are easier to store and there's less to go wrong. MIDI also uses 0-127 so the knob values and MIDI values will match.
+
 Every parameter is assigned a default, min, and max value in this table so we know what range to use.
 
 ![](https://fabricate.hackclub-assets.com/ee1dc883f274c77ddb674d60ded65d4d3a64690097d250af4e3f0ca5ab21fef6/image-png/image.png)
+
+Something that I think I did well was adding curves to settings instead of a straight line. For example, 100-200hz is a big change, but 5000-5100hz isn't very noticeable to the ear, so for something like cutoff, which goes from 20 Hz to ~17000hz, the higher you go, the more sensitive the knob will be. I had to think about each range too, because I want it to be easy to use while maintaining a lot of capabilities and for the user to be able to make a wide variety of sounds. The LFO goes from 0.05hz (1 wobble every 20s) to 20hz, so you can make rising and slowly changing sounds, while also making weird snappy effects.
+
+Every setting also comes with info on how to display it on the screen. Since there are many different units, the screen is told how to show each one. For example, F_CUTOFF tells the screen to convert the 0-127 value into a cutoff and show it as Hz or kHz (like "350 Hz" or "2.0 kHz").
 
 This definitely took a while to get right, the script is almost 400 lines long, and I spent about 2.5 hours on it. Luckily a lot of it was repeatable, for example I had a lot of tables, which were just a lot of similar lines with a few parameters changed for each line.
 
@@ -527,22 +551,37 @@ This definitely took a while to get right, the script is almost 400 lines long, 
 ui.h was next. This was probably my favorite script to write because I got to customize part of the UI!
 This script handles the top/bottom screen and displays info. The top screen shows the engine & voice mode, preset number/name, tempo, which voices are playing, and other stuff like HOLD and ARP info. The bottom screen shows envelopes and a volume meter.
 
+I also developed a priority system for the top screen. This is important because if you have many different messages that are being sent, the program won't know which one to send. The priority goes like this: Popup message > MIDI learn > save prompt > preset browser > the normal page, meaning that if there's an important popup, it has priority. Otherwise MIDI learn, save prompt, etc. have priority over preset browser and then the normal page. 
+
+The top page has 6 empty boxes, one for each voice, which get filled when a voice is playing. This is a nice visual detail for the user. I wanted to make it really polished and feel like a premium device and make it feel finished. When you turn a knob, the lower screen shows the name, the new value, and a picture (either a bar or an envelope shape). After 2.5 seconds, it disappears and goes to the normal menu.
+
+I also made a fingerprint system for the screen. Like I mentioned earlier with display, the display gets updated in chunks, and to save usage, you only want to write to the display when needed. The fingerprint system generates a number based on what info is shown on the screen, separately for the top and bottom screen, and when it changes, the screen gets updated. As a safety barrier, they also get updated once every second anyways, in case the system fails. 
+
 This is a cool function from it, which draws an envelope
 
 ![](https://fabricate.hackclub-assets.com/6b4f9bea1b34af76c98576a4255e5b50276940e935a711205730bb9d9292e409/image-png/image.png)
+
+The draw envelope function takes 4 values (attack, decay, sustain, release), and plots points, connecting them with a line. When you change one of those values, that part of the envelope graph is drawn thicker temporarily so you can see what's being changed.
+
+I also had to work within the small footprint of the screens, as they're only 128x64 px to save cost. I had to leave out any big text and use abbreviations to keep everything on the screen while not having a small font.
 
 **Total time spent: 5h 18m**
 
 # December 6, 2026: Wrote vertex.ino and compiled
 
-Finally, I wrote vertex.ino. This script ties things together and handles global functions. For example, it handles the boot screen menu and resets all settings to their defaults. It also loops and sends inputs off to be handled, manages screens, etc.
+Finally, I wrote vertex.ino. This script ties things together and handles global functions. For example, it shows the splash screen when the synth turns on and resets all settings to their defaults. It also loops and sends inputs off to be handled, manages screens, etc.
 
 Basically, this doesn't do a lot by itself, but it uses functions from other scripts like UI or synth.h.
+
+One thing I added here is knob acceleration. If you turn a knob fast, each click counts as 2x or 4x, so you don't have to spin it forever to get from 0 to 127. Knobs that only have a few options (like wave shape or engine) don't speed up though, otherwise it would be really easy to skip past the one you want.
+
+It also handles the button combos. Holding SHIFT and pushing a knob resets it to its default, SHIFT + ENGINE goes back one engine, and SHIFT + HOLD stops every note in case something gets stuck. SAVE and ARP just show a "not implemented" message for now since they aren't in firmware 1.0.
 
 This is the loop block:
 
 ![](https://fabricate.hackclub-assets.com/12b56597bcbae0a256eed04824e6cba2d8fb9e49e1f49fcf947b3f90e780d4c2/image-png/image.png)
 
+The loop checks the knobs and MIDI every time it runs, but the LFO and glide only update every 2 ms. I also added a few letters you can type in the Serial Monitor for testing, like p to list every setting and c to show how much of the CPU is being used. This will be really useful once I have the board.
 
 After compiling, there are now no issues. I used to have errors, as I said in synth.h, because I misspelled a few things and it was causing hundreds of errors.
 
