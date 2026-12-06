@@ -478,9 +478,7 @@ Pictures of the script:
 
 **Total time spent: 3h 12m**
 
-# December 6, 2026: Finished firmware
-
-This journal contains most of the firmware scripts. I wrote these throughout a week or two and I decided to combine them in one journal entry instead of having a lot of short ones.
+# December 2, 2026: Wrote synth.h
 
 I started by writing the synth script, which actually synthesizes the audio and applies LFO, filters, etc.
 
@@ -490,6 +488,9 @@ I also had an issue with spelling mistakes. When I compiled it, this lead to hun
 
 ![](https://fabricate.hackclub-assets.com/7a0c3b4584cf768f2a9db64ee413c532c8df79da95ced0f91c0e5f94aead61ca/image-png/image.png)
 
+**Total time spent: 9h 18m**
+
+# December 3, 2026: Wrote voices.h and midi_in.h
 
 Next, I went on to voices.h, which controls which voice plays what sound.
 
@@ -505,6 +506,10 @@ It uses two connections, either a MIDI keyboard plugged in, or directly plugged 
 
 I only spent about half an hour on this, the script is under 100 lines, some of which are comments.
 
+**Total time spent: 4h 24m**
+
+# December 4, 2026: Wrote params.h
+
 After midi_in, I wrote params.h. This script handles numbers and translates the knob values into real units. There is a variety of units included, such as hz, octaves, percentage, etc. which are used for display and calculations.
 
 ![](https://fabricate.hackclub-assets.com/238c68df2e9e85af883aa73d24d7a782c8ad1818aab5d27412972be1c6e5a270/image-png/image.png)
@@ -515,12 +520,20 @@ Every parameter is assigned a default, min, and max value in this table so we kn
 
 This definitely took a while to get right, the script is almost 400 lines long, and I spent about 2.5 hours on it. Luckily a lot of it was repeatable, for example I had a lot of tables, which were just a lot of similar lines with a few parameters changed for each line.
 
+**Total time spent: 2h 36m**
+
+# December 5, 2026: Wrote ui.h
+
 ui.h was next. This was probably my favorite script to write because I got to customize part of the UI!
 This script handles the top/bottom screen and displays info. The top screen shows the engine & voice mode, preset number/name, tempo, which voices are playing, and other stuff like HOLD and ARP info. The bottom screen shows envelopes and a volume meter.
 
 This is a cool function from it, which draws an envelope
 
 ![](https://fabricate.hackclub-assets.com/6b4f9bea1b34af76c98576a4255e5b50276940e935a711205730bb9d9292e409/image-png/image.png)
+
+**Total time spent: 5h 18m**
+
+# December 6, 2026: Wrote vertex.ino and compiled
 
 Finally, I wrote vertex.ino. This script ties things together and handles global functions. For example, it handles the boot screen menu and resets all settings to their defaults. It also loops and sends inputs off to be handled, manages screens, etc.
 
@@ -537,4 +550,4 @@ After compiling, there are now no issues. I used to have errors, as I said in sy
 
 Everything should be ready for a prototype version of the synth now!
 
-**Total time spent: 24h**
+**Total time spent: 2h 24m**
