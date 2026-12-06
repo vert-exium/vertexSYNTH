@@ -3,7 +3,7 @@ title: "vertex SYNTH"
 github: "https://github.com/vert-exium/vertexSYNTH"
 description: "A custom aluminum/acrylic/PETG polyphonic synth. I've always wanted a synth but they're expensive and it would be amazing to make one that looks good while functioning well! Runs on a Teensy 4.1 and connects to a MIDI keyboard"
 created_at: "2026-11-15"
-total_time: "31h 18m"
+total_time: "70h 30m"
 ---
 
 # November 15, 2026: Built the CAD and ideated
@@ -351,3 +351,190 @@ Button now (not exact bottom view but it's centered)
 I decided to also export the production files right now so they could be on Github because I'm pretty much done with the PCB anyways. I quickly reran DRC and everything was fine, so I exported the gerbers and zipped them as well. I'm glad it was a bit of a lighter day, and I finally got the PCB and CAD done. Next I'm going to start working on the firmware and try to get as much of it written/working as possible before shipping.
 
 **Total time spent: 2h 36m**
+
+# November 25, 2026: Started writing firmware
+
+I think I'm completely done with the PCB now, and there isn't really anything else to CAD, so I want to move on to the firmware. I started by downloading Arduino IDE, and then adding support for the Teensy by pasting this in the preferences window:
+
+![](https://fabricate.hackclub-assets.com/67691c2038843cd3e69609797fe4119050ff08b8f3d03b4917255e0ce82cd7a2/image-png/image.png)
+
+Then, I went to boards manager and installed this:
+
+![](https://fabricate.hackclub-assets.com/b62954b7b80a19687a6319e9465eae5c21c4a27d192d90bcb343ca840776d7b1/image-png/image.png)
+ 
+Then I install this library in Library Manager on the left for the OLED:
+
+![](https://fabricate.hackclub-assets.com/19ebca01a2e2f4717233180d1cc4b384079c3c2fb6fbd8c2763e8e872006707f/image-png/image.png)
+
+Then, I select Teensy 4.1 as the board and make sure these settings are set (they should be default):
+
+![](https://fabricate.hackclub-assets.com/94f0aa5d906f66ccf1c5568de86c2e817bd36b3c2a88f5e0e475e52501e1aba8/image-png/image.png)
+
+I added a new folder called firmware. In the vertex folder I'll have all of my main scripts and everything.
+For now, I structured it as vertex.ino, config.h, and inputs.h, so the firmware can be seperated into different parts.
+
+For now, I'm starting with config.h. It's going to contain all of the addresses for pins and general configuration as well as functions
+
+![](https://fabricate.hackclub-assets.com/3ea695a7584824ea859dd7fde5d81fa057b2817059c01ceffa77099e133126e9/image-png/image.png)
+
+This is what I have about an hour in, you can see the explanation for code in the comments. At the bottom is the references for the physical encoders, it assigns the MCP chip (1-6, the name of the A/B/SW1 pin, and the name on the PCB (ENC 1-24)
+
+![](https://fabricate.hackclub-assets.com/498eb1c33bdb05b48c134b9f6e35c776ee87cbe64d4fda5223a5bd48c807fd97/image-png/image.png)
+
+I then took about another half hour to finish the settings. I added these in case things don't match up on the board or things don't display correctly.
+
+![](https://fabricate.hackclub-assets.com/8624ae8735f164b5fe40647104ad1dfacb20d98e1bcaa382a066afa69d1f3e40/image-png/image.png)
+
+Then I moved onto inputs.h, which reads all inputs from the synth
+
+I started by planning out how it will function and added a short explanation of it at the top, I continued by listing the types of events and explained them shortly as well
+
+![](https://fabricate.hackclub-assets.com/07de61d6bac4c883d0c107a4aa8f965d28fb814a64a2a7ef427f21032ea4c521/image-png/image.png)
+
+Tomorrow I will finish this first stage!
+
+**Total time spent: 2h 36m**
+
+# November 27, 2026: Firmware PT 2
+
+I continued writing the firmware, and today I wanted to finish the first stage. I kept working on inputs.h
+
+I started with this block, a few settings are in here as well as the structure for the events. It assigns a type, an id for the knob/button changed, and extra info in value
+
+![](https://fabricate.hackclub-assets.com/7b1d6a83d659c8d759333aded46a2606ec29cea45f380878febe685c40a469e2/image-png/image.png)
+
+I then added this which detects important info, and there are a few debug lines as well just in case anything goes wrong 
+
+![](https://fabricate.hackclub-assets.com/914f8130e21d2723fb302b85f45ceda95457fcb5751c63bdbd51994838f6f5fb/image-png/image.png)
+
+I tried to add as many comments as I could because I want the code to be understandable for others (and me too) so I made sure to take my time and make sure I understood the code
+
+I finished inputs.h:
+
+![](https://fabricate.hackclub-assets.com/1b82e91fcdf6e245a9a997f9eb8ac5b2a428abdffb39644ee9a8027398afba6f/image-png/image.png)
+
+![](https://fabricate.hackclub-assets.com/bd299a0fd5a9a780b55e5c03c651d38cb3e9c51295dd7fde5fb82ca75f6ffc11/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/bf1d6513a57ffacc3f1252d074e31366bb52d5c76bc5623de8ecd626e894b66f/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/35cfa71a06e3c159ee12eee221f3a9e819ebd7ff4d060f8c182e99bf2c8b002a/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/18968370f7a6ef00bbfdb7ca45e01738b725c23697cac0e51d1bd907b328eab7/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/f7d9c738dfc18caec1183f3633598a4b0e1acb42223cad04180f7d7e1be33c69/image-png/image.png)
+
+
+
+I didn't document much about this, it just took a long time to make sure everything would theoretically work since I wasn't used to C++ syntax, and also I commented a lot in the code. Next I'm going to work on display.h which handles the two screens
+
+**Total time spent: 4h 42m**
+
+# November 28, 2026: Firmware PT 3
+
+I continued writing the firmware, and today I wanted to finish the first stage. I kept working on inputs.h
+
+I started with this block, a few settings are in here as well as the structure for the events. It assigns a type, an id for the knob/button changed, and extra info in value
+
+![](https://fabricate.hackclub-assets.com/7b1d6a83d659c8d759333aded46a2606ec29cea45f380878febe685c40a469e2/image-png/image.png)
+
+I then added this which detects important info, and there are a few debug lines as well just in case anything goes wrong 
+
+![](https://fabricate.hackclub-assets.com/914f8130e21d2723fb302b85f45ceda95457fcb5751c63bdbd51994838f6f5fb/image-png/image.png)
+
+I tried to add as many comments as I could because I want the code to be understandable for others (and me too) so I made sure to take my time and make sure I understood the code
+
+I finished inputs.h:
+
+![](https://fabricate.hackclub-assets.com/1b82e91fcdf6e245a9a997f9eb8ac5b2a428abdffb39644ee9a8027398afba6f/image-png/image.png)
+
+![](https://fabricate.hackclub-assets.com/bd299a0fd5a9a780b55e5c03c651d38cb3e9c51295dd7fde5fb82ca75f6ffc11/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/bf1d6513a57ffacc3f1252d074e31366bb52d5c76bc5623de8ecd626e894b66f/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/35cfa71a06e3c159ee12eee221f3a9e819ebd7ff4d060f8c182e99bf2c8b002a/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/18968370f7a6ef00bbfdb7ca45e01738b725c23697cac0e51d1bd907b328eab7/image-png/image.png)
+![](https://fabricate.hackclub-assets.com/f7d9c738dfc18caec1183f3633598a4b0e1acb42223cad04180f7d7e1be33c69/image-png/image.png)
+
+
+
+I didn't document much about this, it just took a long time to make sure everything would theoretically work since I wasn't used to C++ syntax, and also I commented a lot in the code. Next I'm going to work on display.h which handles the two screens
+
+**Total time spent: 4h 42m**
+
+# December 1, 2026: Finished Display.h
+
+I finally got to finishing the display.h script. This handles drawing to the screens
+
+For now it has limited use because I'm not shipping the firmware in it's absolute finished state, but I added some helper functions which help draw UI elements (so I don't have to repeat big blocks of code), for example progress bars or text
+
+I used the u8g2 library to draw to the screen. Each screen gets drawn in 8 pixel lines, because if the entire screen is sent at once it can cause the inputs to not get recognized or lag, so this way it will be much smoother. The whole screen only gets drawn at special times such as on startup.
+
+It was fun to integrate the drawing system, and also making the functions so that later I don't have to write a lot more code
+
+Next I'm going to work on synth.h. This is probably the longest script and handles the actual audio synthesis
+
+Pictures of the script:
+
+![](https://fabricate.hackclub-assets.com/5f2a8e45f2146a86d19ac3d293206b015018c692513c07729d4990405d173a86/image-png/image.png)
+
+![](https://fabricate.hackclub-assets.com/54e0f2f2ff48a402f306d04c3b07acefacc90dd8b84f6bc20ae00c93066f83c6/image-png/image.png)
+
+
+![](https://fabricate.hackclub-assets.com/e67bf0d88a69debdc05b33fa7517ddc6767e8885d646d65a680db07312ec9013/image-png/image.png)
+
+**Total time spent: 3h 12m**
+
+# December 6, 2026: Finished firmware
+
+This journal contains most of the firmware scripts. I wrote these throughout a week or two and I decided to combine them in one journal entry instead of having a lot of short ones.
+
+I started by writing the synth script, which actually synthesizes the audio and applies LFO, filters, etc.
+
+The Teensy's audio library works fine for this. The code is structured almost like a modular synth, where you have oscillators which go through filters, LFOs, etc., basically connecting everything. Each engine works a bit differently, but it's the same principle. In POLY & UNISON mode, all 6 voices are turned down slightly so they don't clip. The LFOs are also calculated in code and created with dc (constant signal) connectors instead of being created directly in a connector/object.
+
+I also had an issue with spelling mistakes. When I compiled it, this lead to hundreds of errors. Stuff like MPC instead of MCP caused these, but luckily there were only a few. I also had to change the names of the filters to FILT because of the library.
+
+![](https://fabricate.hackclub-assets.com/7a0c3b4584cf768f2a9db64ee413c532c8df79da95ced0f91c0e5f94aead61ca/image-png/image.png)
+
+
+Next, I went on to voices.h, which controls which voice plays what sound.
+
+In POLY mode, it picks one voice based on which ones are free. If all are taken, the earliest played voice gets replaced. It also handles slide notes and sustain notes
+
+![](https://fabricate.hackclub-assets.com/4c71af6478ce55ecb6c3f60b627eedff0f7c7d5e3a57f024dc0759d326f1e545/image-png/image.png)
+
+The next script I did is midi_in.h, which recieves notes over MIDI.
+
+It uses two connections, either a MIDI keyboard plugged in, or directly plugged in to a PC. It filters by channel and also handles an edge case. If a note is sent with velocity zero it treats it as off/not playing.
+
+![](https://fabricate.hackclub-assets.com/103181b3da6575ea958e052f08e389f1b15c6cc1a4b5f836eb265941481063c0/image-png/image.png)
+
+I only spent about half an hour on this, the script is under 100 lines, some of which are comments.
+
+After midi_in, I wrote params.h. This script handles numbers and translates the knob values into real units. There is a variety of units included, such as hz, octaves, percentage, etc. which are used for display and calculations.
+
+![](https://fabricate.hackclub-assets.com/238c68df2e9e85af883aa73d24d7a782c8ad1818aab5d27412972be1c6e5a270/image-png/image.png)
+
+Every parameter is assigned a default, min, and max value in this table so we know what range to use.
+
+![](https://fabricate.hackclub-assets.com/ee1dc883f274c77ddb674d60ded65d4d3a64690097d250af4e3f0ca5ab21fef6/image-png/image.png)
+
+This definitely took a while to get right, the script is almost 400 lines long, and I spent about 2.5 hours on it. Luckily a lot of it was repeatable, for example I had a lot of tables, which were just a lot of similar lines with a few parameters changed for each line.
+
+ui.h was next. This was probably my favorite script to write because I got to customize part of the UI!
+This script handles the top/bottom screen and displays info. The top screen shows the engine & voice mode, preset number/name, tempo, which voices are playing, and other stuff like HOLD and ARP info. The bottom screen shows envelopes and a volume meter.
+
+This is a cool function from it, which draws an envelope
+
+![](https://fabricate.hackclub-assets.com/6b4f9bea1b34af76c98576a4255e5b50276940e935a711205730bb9d9292e409/image-png/image.png)
+
+Finally, I wrote vertex.ino. This script ties things together and handles global functions. For example, it handles the boot screen menu and resets all settings to their defaults. It also loops and sends inputs off to be handled, manages screens, etc.
+
+Basically, this doesn't do a lot by itself, but it uses functions from other scripts like UI or synth.h.
+
+This is the loop block:
+
+![](https://fabricate.hackclub-assets.com/12b56597bcbae0a256eed04824e6cba2d8fb9e49e1f49fcf947b3f90e780d4c2/image-png/image.png)
+
+
+After compiling, there are now no issues. I used to have errors, as I said in synth.h, because I misspelled a few things and it was causing hundreds of errors.
+
+![](https://fabricate.hackclub-assets.com/df65be025a40a84b146b600e091df1871bd2019290541e36255f6a1b6862e20c/image-png/image.png)
+
+Everything should be ready for a prototype version of the synth now!
+
+**Total time spent: 24h**

@@ -1,7 +1,7 @@
 //  We use the free Teensy Audio Library. It works like a modular synth
 //  with patch cables: you create sound "boxes" (oscillators, filters,
 //  volume shapers, mixers, etc) and connect them with virtual cables, and the library makes the sound
-//
+
 // different synth engines can make different sounds by working differently
   
 // The LFO is managed in our own code (in update()) and fed into the

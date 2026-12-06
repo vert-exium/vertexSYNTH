@@ -202,7 +202,7 @@ class VoiceManager {
     for (uint8_t i = 0; i < NUM_VOICES; i++) {
       Voice &v = voice_[i];
       if (v.note != (int8_t)note || !v.gate) continue;
-      if (sustain_) v.sustained = true; // sustain is on: keep it ringing
+      if (sustain_) v.sustained = true; // sustain is on: keep it playing
       else          release(i);
     }
   }
