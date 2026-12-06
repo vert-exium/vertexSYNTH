@@ -1,0 +1,2 @@
+The main CAD is on Onshape, check the Readme for the link. This folder only includes two files, FullAssembly and CasePCBAssembly.
+FullAssembly includes everything, including switches, components, etc., while CasePCBAssembly is only the case, front panel, side panels, and PCB.
