@@ -3,7 +3,7 @@ title: "vertex SYNTH"
 github: "https://github.com/vert-exium/vertexSYNTH"
 description: "A custom aluminum/acrylic/PETG polyphonic synth. I've always wanted a synth but they're expensive and it would be amazing to make one that looks good while functioning well! Runs on a Teensy 4.1 and connects to a MIDI keyboard"
 created_at: "2026-11-15"
-total_time: "70h 30m"
+total_time: "70h 42m"
 ---
 
 # November 15, 2026: Built the CAD and ideated
@@ -590,3 +590,11 @@ After compiling, there are now no issues. I used to have errors, as I said in sy
 Everything should be ready for a prototype version of the synth now!
 
 **Total time spent: 2h 24m**
+
+# December 27, 2026: Updated README
+
+I updated the README to be more clear. I added a "how it works" section, which briefly explains how the synth works and some of the electronics behind it. 
+
+![](https://fabricate.hackclub-assets.com/be35a12c1b5a5a4f2324008959077b8c105811911a44924f01cba2d569d9d97e/image-png/image.png)
+
+**Total time spent: 12m**
